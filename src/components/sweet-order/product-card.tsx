@@ -17,6 +17,11 @@ type ProductCardProps = {
 
 export default function ProductCard({ product, quantity, onQuantityChange }: ProductCardProps) {
   const [inputValue, setInputValue] = useState(quantity.toString());
+  const [isClient, setIsClient] = useState(false);
+
+  useEffect(() => {
+    setIsClient(true);
+  }, []);
 
   useEffect(() => {
     setInputValue(quantity.toString());
@@ -75,16 +80,28 @@ export default function ProductCard({ product, quantity, onQuantityChange }: Pro
           <Button variant="outline" size="icon" className="h-9 w-9" onClick={handleDecrement} disabled={quantity <= 0}>
             <Minus className="h-4 w-4" />
           </Button>
-          <Input
-            type="text" // Use text type to allow empty string without it becoming 0
-            inputMode="numeric" // Provides numeric keyboard on mobile
-            pattern="[0-9]*"
-            className="w-16 text-center h-9"
-            value={inputValue}
-            onChange={handleInputChange}
-            onBlur={handleBlur}
-            min="0"
-          />
+          {isClient ? (
+            <Input
+              type="text" // Use text type to allow empty string without it becoming 0
+              inputMode="numeric" // Provides numeric keyboard on mobile
+              pattern="[0-9]*"
+              className="w-16 text-center h-9"
+              value={inputValue}
+              onChange={handleInputChange}
+              onBlur={handleBlur}
+              min="0"
+            />
+          ) : (
+             <Input
+              type="text"
+              inputMode="numeric"
+              pattern="[0-9]*"
+              className="w-16 text-center h-9"
+              value={quantity}
+              readOnly
+              min="0"
+            />
+          )}
           <Button variant="outline" size="icon" className="h-9 w-9" onClick={handleIncrement}>
             <Plus className="h-4 w-4" />
           </Button>
@@ -93,3 +110,4 @@ export default function ProductCard({ product, quantity, onQuantityChange }: Pro
     </Card>
   );
 }
+
