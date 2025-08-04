@@ -7,7 +7,6 @@ import type { Product } from '@/lib/types';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { useEffect, useState } from 'react';
 
 type ProductCardProps = {
   product: Product;
@@ -16,17 +15,6 @@ type ProductCardProps = {
 };
 
 export default function ProductCard({ product, quantity, onQuantityChange }: ProductCardProps) {
-  const [inputValue, setInputValue] = useState(quantity.toString());
-  const [isClient, setIsClient] = useState(false);
-
-  useEffect(() => {
-    setIsClient(true);
-  }, []);
-
-  useEffect(() => {
-    setInputValue(quantity.toString());
-  }, [quantity]);
-
   const handleIncrement = () => {
     onQuantityChange(product.id, quantity + 1);
   };
@@ -39,19 +27,22 @@ export default function ProductCard({ product, quantity, onQuantityChange }: Pro
 
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const value = e.target.value;
-    setInputValue(value);
+    // Allow empty input, which we'll treat as 0
+    if (value === '') {
+        onQuantityChange(product.id, 0);
+        return;
+    }
     const numValue = parseInt(value, 10);
     if (!isNaN(numValue) && numValue >= 0) {
       onQuantityChange(product.id, numValue);
-    } else if (value === '') {
-      onQuantityChange(product.id, 0);
     }
   };
   
-  const handleBlur = () => {
-    // If the input is empty or invalid, reset it to the canonical quantity value.
-    if (inputValue === '' || isNaN(parseInt(inputValue,10))) {
-        setInputValue(quantity.toString());
+  const handleBlur = (e: React.FocusEvent<HTMLInputElement>) => {
+    const value = e.target.value;
+    if (value === '' || isNaN(parseInt(value, 10))) {
+      // The value is already 0 from handleInputChange
+      // or will be reset by the parent's state.
     }
   };
 
@@ -80,28 +71,17 @@ export default function ProductCard({ product, quantity, onQuantityChange }: Pro
           <Button variant="outline" size="icon" className="h-9 w-9" onClick={handleDecrement} disabled={quantity <= 0}>
             <Minus className="h-4 w-4" />
           </Button>
-          {isClient ? (
             <Input
-              type="text" // Use text type to allow empty string without it becoming 0
-              inputMode="numeric" // Provides numeric keyboard on mobile
-              pattern="[0-9]*"
-              className="w-16 text-center h-9"
-              value={inputValue}
-              onChange={handleInputChange}
-              onBlur={handleBlur}
-              min="0"
-            />
-          ) : (
-             <Input
-              type="text"
+              type="text" 
               inputMode="numeric"
               pattern="[0-9]*"
               className="w-16 text-center h-9"
-              value={quantity}
-              readOnly
+              value={quantity > 0 ? quantity : ''}
+              onChange={handleInputChange}
+              onBlur={handleBlur}
+              placeholder="0"
               min="0"
             />
-          )}
           <Button variant="outline" size="icon" className="h-9 w-9" onClick={handleIncrement}>
             <Plus className="h-4 w-4" />
           </Button>
@@ -110,4 +90,3 @@ export default function ProductCard({ product, quantity, onQuantityChange }: Pro
     </Card>
   );
 }
-
