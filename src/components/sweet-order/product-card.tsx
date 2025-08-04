@@ -1,3 +1,6 @@
+
+'use client';
+
 import Image from 'next/image';
 import { Plus, Minus } from 'lucide-react';
 import type { Product } from '@/lib/types';
@@ -13,10 +16,10 @@ type ProductCardProps = {
 };
 
 export default function ProductCard({ product, quantity, onQuantityChange }: ProductCardProps) {
-  const [inputValue, setInputValue] = useState(quantity === 0 ? '' : quantity.toString());
+  const [inputValue, setInputValue] = useState(quantity.toString());
 
   useEffect(() => {
-    setInputValue(quantity === 0 ? '' : quantity.toString());
+    setInputValue(quantity.toString());
   }, [quantity]);
 
   const handleIncrement = () => {
@@ -31,23 +34,26 @@ export default function ProductCard({ product, quantity, onQuantityChange }: Pro
 
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const value = e.target.value;
-    setInputValue(value);
+    // Allow empty input for user typing, but treat it as 0 for state.
     if (value === '') {
-        onQuantityChange(product.id, 0);
+      setInputValue('');
+      onQuantityChange(product.id, 0);
     } else {
-        const numValue = parseInt(value, 10);
-        if (!isNaN(numValue) && numValue >= 0) {
-            onQuantityChange(product.id, numValue);
-        }
+      const numValue = parseInt(value, 10);
+      if (!isNaN(numValue) && numValue >= 0) {
+        setInputValue(numValue.toString());
+        onQuantityChange(product.id, numValue);
+      } else if (value === '') { // Handles case where user deletes number
+        setInputValue('');
+        onQuantityChange(product.id, 0);
+      }
     }
   };
 
   const handleBlur = () => {
+    // If the input is empty on blur, set it back to the canonical quantity value.
     if (inputValue === '') {
-        setInputValue('0');
-        if (quantity !== 0) {
-            onQuantityChange(product.id, 0);
-        }
+        setInputValue(quantity.toString());
     }
   };
 
@@ -76,9 +82,11 @@ export default function ProductCard({ product, quantity, onQuantityChange }: Pro
             <Minus className="h-4 w-4" />
           </Button>
           <Input
-            type="number"
+            type="text" // Use text type to allow empty string without it becoming 0
+            inputMode="numeric" // Provides numeric keyboard on mobile
+            pattern="[0-9]*"
             className="w-16 text-center h-9"
-            value={inputValue}
+            value={quantity === 0 && inputValue === '' ? '' : inputValue}
             onChange={handleInputChange}
             onBlur={handleBlur}
             placeholder="0"
