@@ -7,6 +7,7 @@ import type { Product } from '@/lib/types';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { useState, useEffect } from 'react';
 
 type ProductCardProps = {
   product: Product;
@@ -15,6 +16,12 @@ type ProductCardProps = {
 };
 
 export default function ProductCard({ product, quantity, onQuantityChange }: ProductCardProps) {
+  const [isMounted, setIsMounted] = useState(false);
+
+  useEffect(() => {
+    setIsMounted(true);
+  }, []);
+
   const handleIncrement = () => {
     onQuantityChange(product.id, quantity + 1);
   };
@@ -27,25 +34,13 @@ export default function ProductCard({ product, quantity, onQuantityChange }: Pro
 
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const value = e.target.value;
-    // Allow empty input, which we'll treat as 0
+    const numValue = parseInt(value, 10);
     if (value === '') {
         onQuantityChange(product.id, 0);
-        return;
-    }
-    const numValue = parseInt(value, 10);
-    if (!isNaN(numValue) && numValue >= 0) {
+    } else if (!isNaN(numValue) && numValue >= 0) {
       onQuantityChange(product.id, numValue);
     }
   };
-  
-  const handleBlur = (e: React.FocusEvent<HTMLInputElement>) => {
-    const value = e.target.value;
-    if (value === '' || isNaN(parseInt(value, 10))) {
-      // The value is already 0 from handleInputChange
-      // or will be reset by the parent's state.
-    }
-  };
-
 
   return (
     <Card className="overflow-hidden shadow-lg hover:shadow-primary/20 hover:scale-[1.02] transition-all duration-300 flex flex-col">
@@ -71,17 +66,25 @@ export default function ProductCard({ product, quantity, onQuantityChange }: Pro
           <Button variant="outline" size="icon" className="h-9 w-9" onClick={handleDecrement} disabled={quantity <= 0}>
             <Minus className="h-4 w-4" />
           </Button>
-            <Input
-              type="text" 
-              inputMode="numeric"
-              pattern="[0-9]*"
-              className="w-16 text-center h-9"
-              value={quantity > 0 ? quantity : ''}
-              onChange={handleInputChange}
-              onBlur={handleBlur}
-              placeholder="0"
-              min="0"
-            />
+            {isMounted ? (
+              <Input
+                type="text"
+                inputMode="numeric"
+                pattern="[0-9]*"
+                className="w-16 text-center h-9"
+                value={quantity > 0 ? quantity : ''}
+                onChange={handleInputChange}
+                onBlur={(e) => {
+                    if(e.target.value === '') {
+                        onQuantityChange(product.id, 0);
+                    }
+                }}
+                placeholder="0"
+                min="0"
+              />
+            ) : (
+              <div className="w-16 h-9 flex items-center justify-center text-center">{quantity}</div>
+            )}
           <Button variant="outline" size="icon" className="h-9 w-9" onClick={handleIncrement}>
             <Plus className="h-4 w-4" />
           </Button>
