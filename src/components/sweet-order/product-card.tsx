@@ -4,6 +4,7 @@ import type { Product } from '@/lib/types';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { useEffect, useState } from 'react';
 
 type ProductCardProps = {
   product: Product;
@@ -12,6 +13,12 @@ type ProductCardProps = {
 };
 
 export default function ProductCard({ product, quantity, onQuantityChange }: ProductCardProps) {
+  const [inputValue, setInputValue] = useState(quantity === 0 ? '' : quantity.toString());
+
+  useEffect(() => {
+    setInputValue(quantity === 0 ? '' : quantity.toString());
+  }, [quantity]);
+
   const handleIncrement = () => {
     onQuantityChange(product.id, quantity + 1);
   };
@@ -23,11 +30,24 @@ export default function ProductCard({ product, quantity, onQuantityChange }: Pro
   };
 
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const value = parseInt(e.target.value, 10);
-    if (!isNaN(value) && value >= 0) {
-      onQuantityChange(product.id, value);
-    } else if (e.target.value === '') {
+    const value = e.target.value;
+    setInputValue(value);
+    if (value === '') {
         onQuantityChange(product.id, 0);
+    } else {
+        const numValue = parseInt(value, 10);
+        if (!isNaN(numValue) && numValue >= 0) {
+            onQuantityChange(product.id, numValue);
+        }
+    }
+  };
+
+  const handleBlur = () => {
+    if (inputValue === '') {
+        setInputValue('0');
+        if (quantity !== 0) {
+            onQuantityChange(product.id, 0);
+        }
     }
   };
 
@@ -58,8 +78,9 @@ export default function ProductCard({ product, quantity, onQuantityChange }: Pro
           <Input
             type="number"
             className="w-16 text-center h-9"
-            value={quantity === 0 ? '' : quantity}
+            value={inputValue}
             onChange={handleInputChange}
+            onBlur={handleBlur}
             placeholder="0"
             min="0"
           />
