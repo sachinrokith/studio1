@@ -34,28 +34,22 @@ export default function ProductCard({ product, quantity, onQuantityChange }: Pro
 
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const value = e.target.value;
-    // Allow empty input for user typing, but treat it as 0 for state.
-    if (value === '') {
-      setInputValue('');
+    setInputValue(value);
+    const numValue = parseInt(value, 10);
+    if (!isNaN(numValue) && numValue >= 0) {
+      onQuantityChange(product.id, numValue);
+    } else if (value === '') {
       onQuantityChange(product.id, 0);
-    } else {
-      const numValue = parseInt(value, 10);
-      if (!isNaN(numValue) && numValue >= 0) {
-        setInputValue(numValue.toString());
-        onQuantityChange(product.id, numValue);
-      } else if (value === '') { // Handles case where user deletes number
-        setInputValue('');
-        onQuantityChange(product.id, 0);
-      }
     }
   };
-
+  
   const handleBlur = () => {
-    // If the input is empty on blur, set it back to the canonical quantity value.
-    if (inputValue === '') {
+    // If the input is empty or invalid, reset it to the canonical quantity value.
+    if (inputValue === '' || isNaN(parseInt(inputValue,10))) {
         setInputValue(quantity.toString());
     }
   };
+
 
   return (
     <Card className="overflow-hidden shadow-lg hover:shadow-primary/20 hover:scale-[1.02] transition-all duration-300 flex flex-col">
@@ -86,10 +80,9 @@ export default function ProductCard({ product, quantity, onQuantityChange }: Pro
             inputMode="numeric" // Provides numeric keyboard on mobile
             pattern="[0-9]*"
             className="w-16 text-center h-9"
-            value={quantity === 0 && inputValue === '' ? '' : inputValue}
+            value={inputValue}
             onChange={handleInputChange}
             onBlur={handleBlur}
-            placeholder="0"
             min="0"
           />
           <Button variant="outline" size="icon" className="h-9 w-9" onClick={handleIncrement}>
